@@ -2,22 +2,8 @@
 #include <SDL3/SDL.h>
 
 #define WIDTH 800
-#define HEIGHT 600
-
-/*void draw_circle(SDL_Renderer *renderer, int radius, int CX, int CY)
-{
-    for (int x = CX - radius; x <= CX + radius; x++)
-    {
-        for (int y = CY - radius; y <= CY + radius; y++)
-        {
-            if ((x - CX) * (x - CX) + (y - CY) * (y - CY) <= radius * radius)
-            {
-                SDL_RenderPoint(renderer, x, y);
-            }
-        }
-    }
-}*/
-
+#define HEIGHT 800
+//circle drawing
 void draw_fcircle(SDL_Renderer *renderer, int radius, float CX, float CY)
 {
     for (float x = CX - radius; x <= CX + radius; x++)
@@ -31,16 +17,17 @@ void draw_fcircle(SDL_Renderer *renderer, int radius, float CX, float CY)
         }
     }
 }
-
+// visual indicator
 void draw_fcross(SDL_Renderer *renderer, int radius, float CX, float CY)
 {
+    //from left side
     float y = CY + radius;
     for (float x = CX - radius; x <= CX + radius; x++)
     {
         SDL_RenderPoint(renderer, x, y);
         y--;
     }
-
+    //from right side
     float y1 = CY + radius;
     for (float x = CX + radius; x >= CX - radius; x--)
     {
@@ -58,24 +45,25 @@ int main()
     SDL_Event event;
     int running = 1;
 
-    int r1 = 100;
+    int r1 = 200;
     int r2 = 50;
 
     float x1 = -100.0f, y1 = HEIGHT / 2.0;
     float x2 = WIDTH / 2.0, y2 = 0;
 
-    float speed1 = 200.0f;
-    float speed2 = 100.0f;
+    float speed1 = 350.0f;
+    float speed2 = 120.0f;
 
-    int t_r = r1 + r2;
+    int combined_radius = r1 + r2;
 
-    Uint64 lt = SDL_GetTicks();
+    Uint64  lastt= SDL_GetTicks();
 
     while (running)
     {
+        //for motiion
         Uint64 ct = SDL_GetTicks();
-        float dt = (ct - lt) / 1000.0f;
-        lt = ct;
+        float dt = (ct - lastt) / 1000.0f;
+        lastt = ct;
 
         while (SDL_PollEvent(&event))
         {
@@ -85,21 +73,21 @@ int main()
             }
         }
 
-        const bool *keystate = SDL_GetKeyboardState(NULL);
+        const bool *MovingKey = SDL_GetKeyboardState(NULL);
 
-        if (keystate[SDL_SCANCODE_UP])
+        if (MovingKey[SDL_SCANCODE_UP])
         {
             y2 = y2 - speed1 * dt;
         }
-        if (keystate[SDL_SCANCODE_DOWN])
+        if (MovingKey[SDL_SCANCODE_DOWN])
         {
-            y2 = y2 + speed1 * dt;
+            y2 = y2 +speed1 * dt;
         }
-        if (keystate[SDL_SCANCODE_LEFT])
+        if (MovingKey[SDL_SCANCODE_LEFT])
         {
             x2 = x2 - speed1 * dt;
         }
-        if (keystate[SDL_SCANCODE_RIGHT])
+        if (MovingKey[SDL_SCANCODE_RIGHT])
         {
             x2 = x2 + speed1 * dt;
         }
@@ -113,9 +101,9 @@ int main()
         SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
         draw_fcircle(renderer, r1, x1, y1);
 
-        if ((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) <= t_r * t_r)
+        if ((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) <= combined_radius * combined_radius)
         {
-            SDL_Log("Circles touching");
+            SDL_Log("Circles are colliding");
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
             draw_fcross(renderer, r1, x1, y1);
         }
